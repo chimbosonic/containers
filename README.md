@@ -5,6 +5,10 @@ This is a dump1090 with SDRplay support OCI image built using https://github.com
 
 Base image is `debian:trixie-slim`.
 
+The SDRplay RSP API installer (v3.15.2, the current release) is vendored in [`vendor/`](vendor/)
+because SDRplay retired the direct download URL in favour of a token-gated one. See
+[`vendor/README.md`](vendor/README.md) for provenance and checksums.
+
 The image can be pulled from the following repositories:
 - Docker Hub [here](https://hub.docker.com/repository/docker/chimbosonic/dump1090)
 - Quay.io [here](https://quay.io/repository/chimbosonic/dump1090)

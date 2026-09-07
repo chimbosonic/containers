@@ -1,7 +1,9 @@
 FROM debian:trixie-slim AS builder
 
-ARG DUMP_1090_REPO=https://github.com/SDRplay/dump1090.git
-ARG SDRPLAY_API=https://www.sdrplay.com/software/SDRplay_RSP_API-Linux-3.15.2.run
+ARG DUMP_1090_REPO=https://github.com/chimbosonic/dump1090.git
+# SDRplay retired the direct download URL in favour of a token-gated one, so
+# the 3.15.2 installer is vendored in this repo. See vendor/README.md.
+ARG SDRPLAY_API=vendor/SDRplay_RSP_API-Linux-3.15.2.run
 
 RUN apt-get -y update \
 && apt-get -y install librtlsdr-dev libudev-dev git libusb-1.0-0-dev pkg-config debhelper \
@@ -12,8 +14,8 @@ WORKDIR /opt/dump1090
 
 RUN git clone --depth 1 ${DUMP_1090_REPO} /opt/dump1090 && rm -rf /opt/dump1090/Makefile
 COPY scripts/Makefile /opt/dump1090/Makefile
-RUN curl ${SDRPLAY_API} -o SDRplay_RSP_API.run \
-&& chmod +x SDRplay_RSP_API.run \
+COPY ${SDRPLAY_API} /opt/dump1090/SDRplay_RSP_API.run
+RUN chmod +x SDRplay_RSP_API.run \
 && ./SDRplay_RSP_API.run --tar -xvf \
 && cp /opt/dump1090/amd64/libsdrplay_api.so.3.15  /usr/local/lib/libsdrplay_api.so \
 && cp /opt/dump1090/amd64/libsdrplay_api.so.3.15 /usr/local/lib/libsdrplay_api.so.3.15 \
