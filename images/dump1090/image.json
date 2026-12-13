@@ -1,0 +1,5 @@
+{
+  "name": "dump1090",
+  "description": "Dump 1090 is a Mode S decoder specifically designed for RTLSDR devices.",
+  "platforms": "linux/amd64"
+}

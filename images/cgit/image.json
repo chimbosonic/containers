@@ -1,0 +1,5 @@
+{
+  "name": "cgit",
+  "description": "A hyperfast web frontend for git repositories written in C.",
+  "platforms": "linux/amd64"
+}

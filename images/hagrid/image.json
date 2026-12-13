@@ -1,0 +1,5 @@
+{
+  "name": "hagrid",
+  "description": "Hagrid as in, keeper of keys. Verifying OpenPGP keyserver, written in Rust.",
+  "platforms": "linux/amd64"
+}

@@ -1,0 +1,5 @@
+{
+  "name": "unbound",
+  "description": "Unbound recursive DNS resolver with ad and malware domain blocking.",
+  "platforms": "linux/amd64"
+}

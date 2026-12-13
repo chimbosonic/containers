@@ -1,0 +1,123 @@
+name: Build and Publish a OCI container
+
+on:
+  workflow_call:
+    inputs:
+      image-name:
+        required: true
+        type: string
+        description: name of the directory under images/ and of the published image
+      image-description:
+        required: true
+        type: string
+      image-platforms:
+        required: false
+        type: string
+        default: linux/amd64
+        description: list of platforms to build the image for
+      publish:
+        required: false
+        type: boolean
+        default: false
+        description: push, sign and copy to Quay.io. When false the image is only built
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: false
+      DOCKERHUB_TOKEN:
+        required: false
+      QUAY_TOKEN:
+        required: false
+      QUAY_USERNAME:
+        required: false
+
+env:
+  IMAGE_REPO_NAME: chimbosonic
+  IMAGE_AUTHOR: Alexis Lowe <alexis.lowe@chimbosonic.com>
+  IMAGE_FULL_NAME: chimbosonic/${{ inputs.image-name }}
+
+jobs:
+  build-sign-publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    name: Build Image, Sign it and Publish it
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Install Cosign
+        if: inputs.publish
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to DockerHub
+        if: inputs.publish
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Login to Quay.io
+        if: inputs.publish
+        uses: docker/login-action@v4
+        with:
+          registry: quay.io
+          username: ${{ secrets.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_TOKEN }}
+
+      - id: docker_meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE_FULL_NAME }}
+          tags: |
+            type=sha,format=long
+            type=raw,value=latest
+          labels: |
+            org.opencontainers.image.title=${{ inputs.image-name }}
+            org.opencontainers.image.description=${{ inputs.image-description }}
+            org.opencontainers.image.authors=${{ env.IMAGE_AUTHOR }}
+            org.opencontainers.image.documentation=https://github.com/${{ github.repository }}/blob/main/images/${{ inputs.image-name }}/README.md
+
+      - id: docker_build
+        name: Build and Push container images
+        uses: docker/build-push-action@v7
+        with:
+          context: images/${{ inputs.image-name }}
+          platforms: ${{ inputs.image-platforms }}
+          push: ${{ inputs.publish }}
+          tags: ${{ steps.docker_meta.outputs.tags }}
+          labels: ${{ steps.docker_meta.outputs.labels }}
+
+      # Single source so imagetools does a carbon copy and the digest on Quay.io matches Docker Hub
+      - name: Push image to Quay.io
+        if: inputs.publish
+        run: |
+          args=()
+          for tag in ${TAGS}; do
+            args+=(--tag "quay.io/${tag}")
+          done
+          docker buildx imagetools create "${args[@]}" "${IMAGE_FULL_NAME}@${IMAGE_DIGEST}"
+        env:
+          TAGS: ${{ steps.docker_meta.outputs.tags }}
+          IMAGE_DIGEST: ${{ steps.docker_build.outputs.digest }}
+
+      - name: Sign images keyless
+        if: inputs.publish
+        run: |
+          for image in "docker.io/${IMAGE_FULL_NAME}" "quay.io/${IMAGE_FULL_NAME}"; do
+            cosign sign --yes \
+              -a "repo=${{ github.repository }}" \
+              -a "workflow=${{ github.workflow }}" \
+              -a "ref=${{ github.sha }}" \
+              "${image}@${IMAGE_DIGEST}"
+          done
+        env:
+          IMAGE_DIGEST: ${{ steps.docker_build.outputs.digest }}

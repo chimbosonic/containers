@@ -1,0 +1,5 @@
+{
+  "name": "qbittorrent",
+  "description": "qBittorrent BitTorrent client",
+  "platforms": "linux/amd64"
+}

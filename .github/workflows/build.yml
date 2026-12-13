@@ -1,0 +1,98 @@
+name: build
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+  # Build all images every Sunday
+    - cron: '0 0 * * 0'
+  workflow_dispatch:
+    inputs:
+      image:
+        description: image to build (directory under images/). Leave empty to build all of them
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    name: Work out which images to build
+    outputs:
+      images: ${{ steps.images.outputs.images }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # schedule builds everything, dispatch builds the picked image (or everything),
+      # push/PR only build the images whose directory changed. Workflow changes rebuild everything.
+      - id: images
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_IMAGE: ${{ inputs.image }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          all=$(ls images)
+
+          case "${EVENT}" in
+            schedule)
+              names="${all}"
+              ;;
+            workflow_dispatch)
+              names="${INPUT_IMAGE:-${all}}"
+              ;;
+            *)
+              if ! changed=$(git diff --name-only "${BASE_SHA}" "${GITHUB_SHA}"); then
+                echo "Could not diff against ${BASE_SHA}, building everything"
+                names="${all}"
+              elif echo "${changed}" | grep -q '^\.github/workflows/'; then
+                names="${all}"
+              else
+                names=$(echo "${changed}" | grep '^images/' | cut -d/ -f2 | sort -u)
+              fi
+              ;;
+          esac
+
+          files=()
+          for name in ${names}; do
+            if [ -f "images/${name}/image.json" ]; then
+              files+=("images/${name}/image.json")
+            elif [ "${EVENT}" = "workflow_dispatch" ]; then
+              echo "::error::images/${name}/image.json does not exist"
+              exit 1
+            fi
+          done
+
+          if [ ${#files[@]} -eq 0 ]; then
+            images='[]'
+          else
+            images=$(jq -c -s . "${files[@]}")
+          fi
+          echo "Building: ${images}"
+          echo "images=${images}" >> "${GITHUB_OUTPUT}"
+
+  build:
+    needs: detect
+    if: needs.detect.outputs.images != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.detect.outputs.images) }}
+    name: ${{ matrix.image.name }}
+    uses: ./.github/workflows/build-image.yml
+    with:
+      image-name: ${{ matrix.image.name }}
+      image-description: ${{ matrix.image.description }}
+      image-platforms: ${{ matrix.image.platforms }}
+      publish: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit

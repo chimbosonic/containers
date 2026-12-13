@@ -1,0 +1,5 @@
+{
+  "name": "veilid",
+  "description": "Veilid P2P network node",
+  "platforms": "linux/amd64"
+}
