@@ -1,0 +1,20 @@
+name: build
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+  # Build the image every Sunday
+    - cron: '0 0 * * 0'
+
+jobs:
+  build-sign-publish:
+    uses: chimbosonic/container-build-tools/.github/workflows/build-publish-container-resuable-workflow.yml@main
+    with:
+      image-name: dump1090
+      image-repo-name: chimbosonic
+      image-author: Alexis Lowe <alexis.lowe@chimbosonic.com>
+      image-description: Dump 1090 is a Mode S decoder specifically designed for RTLSDR devices.
+      image-documentation: https://github.com/chimbosonic/dump1090-container/blob/main/README.md
+    secrets: inherit
