@@ -1,6 +1,6 @@
 # veilid OCI image
 
-![pipeline status](https://github.com/chimbosonic/veilid-container/actions/workflows/main.yml/badge.svg?branch=main)
+![pipeline status](https://github.com/chimbosonic/containers/actions/workflows/build.yml/badge.svg?branch=main)
 
 This is a veilid OCI image built using https://gitlab.com/veilid/veilid.
 
@@ -12,7 +12,7 @@ The image can be pulled from the following repositories:
 - Docker Hub [here](https://hub.docker.com/repository/docker/chimbosonic/veilid)
 - Quay.io [here](https://quay.io/repository/chimbosonic/veilid)
 
-Source code and pipeline can be found [here](https://github.com/chimbosonic/veilid-container).
+Source code and pipeline can be found [here](https://github.com/chimbosonic/containers/tree/main/images/veilid).
 
 ## Image Verification
 
@@ -22,7 +22,14 @@ You can verify the signature with: tho I can only test `amd64`.
 
 
 ```bash
-cosign verify --key cosign.pub chimbosonic/veilid:latest
+cosign verify chimbosonic/veilid:latest \
+  --certificate-identity-regexp '^https://github.com/chimbosonic/containers/\.github/workflows/build-image\.yml@refs/heads/main$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Images built before the move to https://github.com/chimbosonic/containers were signed with a key instead. You can verify those with [legacy-keys/veilid.pub](../../legacy-keys/veilid.pub):
+```bash
+cosign verify --key legacy-keys/veilid.pub chimbosonic/veilid:<tag>
 ```
 
 ## Running it

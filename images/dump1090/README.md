@@ -1,4 +1,4 @@
-![pipeline status](https://github.com/chimbosonic/dump1090-container/actions/workflows/main.yml/badge.svg?branch=main)
+![pipeline status](https://github.com/chimbosonic/containers/actions/workflows/build.yml/badge.svg?branch=main)
 # dump1090 OCI image
 
 This is a dump1090 with SDRplay support OCI image built using https://github.com/SDRplay/dump1090.
@@ -13,7 +13,7 @@ The image can be pulled from the following repositories:
 - Docker Hub [here](https://hub.docker.com/repository/docker/chimbosonic/dump1090)
 - Quay.io [here](https://quay.io/repository/chimbosonic/dump1090)
 
-Source code and pipeline can be found [here](https://github.com/chimbosonic/dump1090-container)
+Source code and pipeline can be found [here](https://github.com/chimbosonic/containers/tree/main/images/dump1090)
 
 ## Image Verification
 
@@ -22,7 +22,14 @@ The image is signed using [cosign](https://github.com/sigstore/cosign) from sigs
 You can verify the signature with:
 
 ```bash
-cosign verify --key cosign.pub chimbosonic/dump1090:latest
+cosign verify chimbosonic/dump1090:latest \
+  --certificate-identity-regexp '^https://github.com/chimbosonic/containers/\.github/workflows/build-image\.yml@refs/heads/main$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Images built before the move to https://github.com/chimbosonic/containers were signed with a key instead. You can verify those with [legacy-keys/dump1090.pub](../../legacy-keys/dump1090.pub):
+```bash
+cosign verify --key legacy-keys/dump1090.pub chimbosonic/dump1090:<tag>
 ```
 
 ## Running it

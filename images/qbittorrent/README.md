@@ -1,5 +1,5 @@
 # QBITTORRENT OCI image
-![pipeline status](https://github.com/chimbosonic/qbittorrent-container/actions/workflows/main.yml/badge.svg?branch=main)
+![pipeline status](https://github.com/chimbosonic/containers/actions/workflows/build.yml/badge.svg?branch=main)
 
 This is a qbittorrent OCI image built with qbittorrent-nox from https://launchpad.net/~qbittorrent-team/+archive/ubuntu/qbittorrent-stable.
 
@@ -9,14 +9,21 @@ The image can be pulled from the following repositories:
 - Docker Hub [here](https://hub.docker.com/repository/docker/chimbosonic/qbittorrent)
 - Quay.io [here](https://quay.io/repository/chimbosonic/qbittorrent)
 
-Source code and pipeline can be found [here](https://github.com/chimbosonic/qbittorrent-container)
+Source code and pipeline can be found [here](https://github.com/chimbosonic/containers/tree/main/images/qbittorrent)
 
 ## Image Verification
 The image is signed using [cosign](https://github.com/sigstore/cosign) from sigstore.
 
 You can verify the signature with:
 ```bash
-cosign verify --key cosign.pub chimbosonic/qbittorrent:latest
+cosign verify chimbosonic/qbittorrent:latest \
+  --certificate-identity-regexp '^https://github.com/chimbosonic/containers/\.github/workflows/build-image\.yml@refs/heads/main$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Images built before the move to https://github.com/chimbosonic/containers were signed with a key instead. You can verify those with [legacy-keys/qbittorrent.pub](../../legacy-keys/qbittorrent.pub):
+```bash
+cosign verify --key legacy-keys/qbittorrent.pub chimbosonic/qbittorrent:<tag>
 ```
 
 ## Running it

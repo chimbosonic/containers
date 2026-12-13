@@ -1,4 +1,4 @@
-![pipeline status](https://github.com/chimbosonic/cgit-container/actions/workflows/main.yml/badge.svg?branch=main)
+![pipeline status](https://github.com/chimbosonic/containers/actions/workflows/build.yml/badge.svg?branch=main)
 # CGIT OCI image
 
 This is a cgit OCI image built from https://git.zx2c4.com/cgit/.
@@ -11,14 +11,21 @@ The image can be pulled from the following repositories:
 - Docker Hub [here](https://hub.docker.com/repository/docker/chimbosonic/cgit)
 - Quay.io [here](https://quay.io/repository/chimbosonic/cgit)
 
-Source code and pipeline can be found [here](https://github.com/chimbosonic/cgit-container)
+Source code and pipeline can be found [here](https://github.com/chimbosonic/containers/tree/main/images/cgit)
 
 ## Image Verification
 The image is signed using [cosign](https://github.com/sigstore/cosign) from sigstore.
 
 You can verify the signature with:
 ```bash
-cosign verify --key cosign.pub chimbosonic/cgit:latest
+cosign verify chimbosonic/cgit:latest \
+  --certificate-identity-regexp '^https://github.com/chimbosonic/containers/\.github/workflows/build-image\.yml@refs/heads/main$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Images built before the move to https://github.com/chimbosonic/containers were signed with a key instead. You can verify those with [legacy-keys/cgit.pub](../../legacy-keys/cgit.pub):
+```bash
+cosign verify --key legacy-keys/cgit.pub chimbosonic/cgit:<tag>
 ```
 
 ## Running it

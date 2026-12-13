@@ -1,4 +1,4 @@
-![pipeline status](https://github.com/chimbosonic/hagrid-container/actions/workflows/main.yml/badge.svg?branch=main)
+![pipeline status](https://github.com/chimbosonic/containers/actions/workflows/build.yml/badge.svg?branch=main)
 # Hagrid OCI image
 
 This is a Hagrid OCI image built using https://gitlab.com/hagrid-keyserver/hagrid.
@@ -9,7 +9,7 @@ The image can be pulled from the following repositories:
 - Docker Hub [here](https://hub.docker.com/repository/docker/chimbosonic/hagrid)
 - Quay.io [here](https://quay.io/repository/chimbosonic/hagrid)
 
-Source code and pipeline can be found [here](https://github.com/chimbosonic/hagrid-container)
+Source code and pipeline can be found [here](https://github.com/chimbosonic/containers/tree/main/images/hagrid)
 
 ## Image Verification
 
@@ -18,7 +18,14 @@ The image is signed using [cosign](https://github.com/sigstore/cosign) from sigs
 You can verify the signature with:
 
 ```bash
-cosign verify --key cosign.pub chimbosonic/hagrid:latest
+cosign verify chimbosonic/hagrid:latest \
+  --certificate-identity-regexp '^https://github.com/chimbosonic/containers/\.github/workflows/build-image\.yml@refs/heads/main$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Images built before the move to https://github.com/chimbosonic/containers were signed with a key instead. You can verify those with [legacy-keys/hagrid.pub](../../legacy-keys/hagrid.pub):
+```bash
+cosign verify --key legacy-keys/hagrid.pub chimbosonic/hagrid:<tag>
 ```
 
 ## Running it
