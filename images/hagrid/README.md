@@ -30,10 +30,10 @@ cosign verify --key legacy-keys/hagrid.pub chimbosonic/hagrid:<tag>
 
 ## Running it
 
-### plain docker
+### plain podman
 
 ```bash
-docker run --rm -it -p 8080:8080\
+podman run --rm -it -p 8080:8080\
 	-v $(shell pwd)/data:/var/lib/hagrid\
 	chimbosonic/hagrid:latest
 ```

@@ -5,15 +5,15 @@ IMG    := $(NAME):$(TAG)
 LATEST := $(NAME):latest-dev
 current_dir = $(shell pwd)
 
-# Dockerfile ARGS
+# Containerfile ARGS
 BUILD_DATE      := $(shell date -u +'%Y-%m-%dT%H:%M:%SZ')
 VCS_REF         := $(shell git rev-parse --short HEAD)
 
 .PHONY: build force-build run push
 
 ARGS= -t $(IMG) --build-arg BUILD_DATE=$(BUILD_DATE) --build-arg VCS_REF=$(VCS_REF) .
-BUILD=@docker build
-TAGS=@docker tag $(IMG) $(LATEST)
+BUILD=@podman build
+TAGS=@podman tag $(IMG) $(LATEST)
 build:
 	$(BUILD) $(ARGS)
 	$(TAGS)
@@ -23,13 +23,13 @@ force-build:
 	$(TAGS)
 
 run:
-	@docker run -it --rm -p 80:80 -v $(current_dir)/test_repo:/mnt/git --name $(PROJECT) -t $(LATEST)
+	@podman run -it --rm -p 80:80 -v $(current_dir)/test_repo:/mnt/git --name $(PROJECT) -t $(LATEST)
 
 run-bash:
-	@docker run -it --rm --entrypoint /bin/bash --name $(PROJECT)-t $(LATEST) 
+	@podman run -it --rm --entrypoint /bin/bash --name $(PROJECT)-t $(LATEST) 
 
 push:
-	@docker push $(NAME)
+	@podman push $(NAME)
 
 test: test-setup run
 

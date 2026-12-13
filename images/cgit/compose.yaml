@@ -1,0 +1,14 @@
+services:
+  cgit:
+    container_name: cgit
+    image: chimbosonic/cgit:latest
+    volumes:
+     - "/home/git:/mnt/git:ro"
+    ports:
+     - "80:80/tcp"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail -I -L 'http://127.0.0.1/cgit' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      start_period: 5s
+    restart: always

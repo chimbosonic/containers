@@ -36,8 +36,6 @@ RUN addgroup -g ${PGID} unbound \
 USER unbound
 EXPOSE 5353
 
-HEALTHCHECK --interval=5s --timeout=3s --start-period=5s CMD drill -p 5353 @127.0.0.1 a.root-servers.net || exit 1
-
 ENTRYPOINT ["/sbin/tini","--","unbound"]
 
 CMD ["-dd","-c","/var/unbound/etc/unbound.conf"]

@@ -8,8 +8,8 @@ LATEST := $(NAME):latest-dev
 .PHONY: build force-build run push
 
 ARGS= -t $(IMG)
-BUILD=@docker build
-TAGS=@docker tag $(IMG) $(LATEST)
+BUILD=@podman build
+TAGS=@podman tag $(IMG) $(LATEST)
 
 build:
 	$(BUILD) $(ARGS) .
@@ -20,8 +20,8 @@ force-build:
 	$(TAGS)
 
 run:
-	@docker run -it -p 5353:5353 --name $(PROJECT) --rm -t $(LATEST)
+	@podman run -it -p 5353:5353 --name $(PROJECT) --rm -t $(LATEST)
 
 run-bash:
-	 @docker run -it --name $(PROJECT) --rm -t $(LATEST) /bin/ash
+	 @podman run -it --name $(PROJECT) --rm -t $(LATEST) /bin/ash
 

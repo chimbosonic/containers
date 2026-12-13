@@ -29,17 +29,22 @@ cosign verify --key legacy-keys/unbound.pub chimbosonic/unbound:<tag>
 ```
 
 ## Running it
-### plain docker
+### plain podman
+
+OCI images can't carry a healthcheck so it is set when running the container, the `--health-*` flags are optional.
 
 ```bash
-docker run -it  --rm -p 53:5353/tcp -p 53:5353/udp --name unbound chimbosonic/unbound:latest
+podman run -it  --rm -p 53:5353/tcp -p 53:5353/udp --name unbound \
+	--health-cmd "drill -p 5353 @127.0.0.1 a.root-servers.net || exit 1" \
+	--health-interval 5s --health-timeout 3s --health-start-period 5s \
+	chimbosonic/unbound:latest
 ```
 
-### docker-compose
-Please read docker-compose.yml before running the following
+### compose
+Please read compose.yaml before running the following
 
 ```bash
-docker-compose up -d
+podman compose up -d
 ```
 
 ### How to build

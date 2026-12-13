@@ -1,7 +1,5 @@
 FROM ubuntu:resolute
 
-SHELL ["/bin/bash", "-c"]
-
 RUN userdel -r ubuntu
 
 RUN groupadd --gid 1000 torrent \
@@ -25,6 +23,5 @@ USER torrent
 
 EXPOSE 8080
 VOLUME /home/torrent /downloads
-HEALTHCHECK --interval=5s --timeout=3s --start-period=5s CMD curl --fail -I -L 'http://127.0.0.1:8080' || exit 1
 
 ENTRYPOINT ["tini","--","/bin/entrypoint.sh"]

@@ -34,12 +34,12 @@ cosign verify --key legacy-keys/dump1090.pub chimbosonic/dump1090:<tag>
 
 ## Running it
 
-### plain docker
+### plain podman
 
 Dump1090 needs access to your USB devices
 
 ```bash
-docker run --rm -it --device /dev/bus/usb chimbosonic/dump1090:latest
+podman run --rm -it --device /dev/bus/usb chimbosonic/dump1090:latest
 ```
 
 ### How to build

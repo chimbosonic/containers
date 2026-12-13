@@ -7,8 +7,8 @@ LATEST := $(NAME):latest-dev
 .PHONY: build force-build run push
 
 ARGS= -t $(IMG)
-BUILD=@docker build
-TAGS=@docker tag $(IMG) $(LATEST)
+BUILD=@podman build
+TAGS=@podman tag $(IMG) $(LATEST)
 
 build:
 	$(BUILD) $(ARGS) .
@@ -19,9 +19,9 @@ force-build:
 	$(TAGS)
 
 run:
-	@docker run -it --rm --name $(PROJECT) -p 7070:8080\
+	@podman run -it --rm --name $(PROJECT) -p 7070:8080\
 		-v $(shell pwd)/temp:/var/lib/hagrid\
 		-t $(LATEST)
 
 run-bash:
-	@docker run -it --rm --name $(PROJECT) -t $(LATEST) /bin/bash
+	@podman run -it --rm --name $(PROJECT) -t $(LATEST) /bin/bash

@@ -39,7 +39,7 @@ make build IMAGE=<image>
 
 ## Adding an image
 
-Create `images/<image>/` with a `Dockerfile` and an `image.json`:
+Create `images/<image>/` with a `Containerfile` and an `image.json`:
 
 ```json
 { "name": "<image>", "description": "<description>", "platforms": "linux/amd64" }

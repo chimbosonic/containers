@@ -1,4 +1,3 @@
-version: '3'
 services:
   qbittorrent:
     container_name: qbittorrent
@@ -10,4 +9,9 @@ services:
     volumes:
       - "config_dir:/home/torrent"
       - "dowload_dir:/downloads"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail -I -L 'http://127.0.0.1:8080' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      start_period: 5s
     restart: always

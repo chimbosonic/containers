@@ -2,6 +2,6 @@ README.md
 .git
 Makefile
 LICENSE
-docker-compose.yml
+compose.yaml
 .github
 cosign.pub

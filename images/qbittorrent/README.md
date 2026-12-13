@@ -27,14 +27,19 @@ cosign verify --key legacy-keys/qbittorrent.pub chimbosonic/qbittorrent:<tag>
 ```
 
 ## Running it
-### plain docker
+### plain podman
+OCI images can't carry a healthcheck so it is set when running the container, the `--health-*` flags are optional.
+
 Feel free to change the port and folder that contains your config and downloads.
 
 ```bash
-docker run -it --rm -p 8080:8080 -v "config_dir:/home/torrent" -v "dowload_dir:/downloads" --name qbittorrent chimbosonic/qbittorrent:latest
+podman run -it --rm -p 8080:8080 -v "config_dir:/home/torrent" -v "dowload_dir:/downloads" --name qbittorrent \
+	--health-cmd "curl --fail -I -L 'http://127.0.0.1:8080' || exit 1" \
+	--health-interval 5s --health-timeout 3s --health-start-period 5s \
+	chimbosonic/qbittorrent:latest
 ```
 
-### docker-compose
+### compose
 ```yml
 qbittorrent:
     container_name: qbittorrent
@@ -46,6 +51,11 @@ qbittorrent:
     volumes:
       - "config_dir:/home/torrent"
       - "dowload_dir:/downloads"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail -I -L 'http://127.0.0.1:8080' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      start_period: 5s
     restart: always
 ```
 

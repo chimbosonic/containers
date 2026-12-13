@@ -18,7 +18,7 @@ link carrying a short-lived `tempauth` token:
       -> 302 -> sdrplaylimited659-my.sharepoint.com/.../download.aspx?...&tempauth=<JWT>
 
 The token expires roughly an hour after it is issued, so the final URL cannot be
-pinned in a Dockerfile. The `?wpdmdl=1906` URL does work with `curl -sL`, but it
+pinned in a Containerfile. The `?wpdmdl=1906` URL does work with `curl -sL`, but it
 depends on their plugin, their OneDrive tenant and an opaque package ID, any of
 which can change without notice — hence vendoring.
 

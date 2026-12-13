@@ -31,8 +31,6 @@ COPY --from=builder /usr/local/lib/cgit /usr/local/lib/cgit
 
 RUN chmod +x ./install.sh && ./install.sh
 
-HEALTHCHECK --interval=5s --timeout=3s --start-period=5s CMD curl --fail -I -L 'http://127.0.0.1/cgit' || exit 1
-
 ENTRYPOINT ["/usr/bin/supervisord"]
 
 CMD ["-c", "/etc/supervisord.conf"]
